@@ -1,101 +1,121 @@
-import Image from "next/image";
+import { supabase } from "./lib/supabase";
 
-export default function Home() {
+interface Team {
+  name: string;
+  seed: number;
+  wins: number;
+  alive: boolean;
+  final_four: boolean;
+}
+
+interface Pick {
+  team: Team | Team[];
+}
+
+interface Participant {
+  id: string;
+  name: string;
+  picks: Pick[];
+}
+
+export default async function Leaderboard() {
+  const { data: participants } = await supabase.from("participants").select(`
+      id,
+      name,
+      picks (
+        team:teams (
+          name,
+          seed,
+          wins,
+          alive,
+          final_four
+        )
+      )
+    `);
+
+  const scored = (participants || [])
+    .map((p: Participant) => {
+      const points = p.picks.reduce((sum: number, pick: Pick) => {
+        const team = Array.isArray(pick.team) ? pick.team[0] : pick.team;
+        return sum + team.seed * team.wins;
+      }, 0);
+      const hasFinalFour = p.picks.some((pick: Pick) => {
+        const team = Array.isArray(pick.team) ? pick.team[0] : pick.team;
+        return team.final_four;
+      });
+      return { ...p, points, hasFinalFour };
+    })
+    .sort((a, b) => b.points - a.points);
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+    <main className="max-w-3xl mx-auto p-6">
+      <h1 className="text-3xl font-bold mb-1 text-center">
+        🏀 Pick 7 Leaderboard
+      </h1>
+      <p className="text-center text-gray-500 mb-8">March Madness 2026</p>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      {scored.length === 0 ? (
+        <p className="text-center text-gray-400 mt-20">
+          No picks submitted yet.
+        </p>
+      ) : (
+        <div className="space-y-4">
+          {scored.map((p, i) => (
+            <div key={p.id} className="border rounded-lg p-4 shadow-sm">
+              <div className="flex justify-between items-center mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-bold text-gray-400">
+                    #{i + 1}
+                  </span>
+                  <span className="text-lg font-semibold">{p.name}</span>
+                  {!p.hasFinalFour && (
+                    <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">
+                      No Final Four ⚠️
+                    </span>
+                  )}
+                </div>
+                <span className="text-2xl font-bold">{p.points} pts</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {p.picks.map((pick: Pick, j: number) => {
+                  const team = Array.isArray(pick.team)
+                    ? pick.team[0]
+                    : pick.team;
+                  return (
+                    <span
+                      key={j}
+                      className={`text-sm px-2 py-1 rounded-full border ${
+                        !team.alive
+                          ? "bg-gray-100 text-gray-400 line-through"
+                          : team.final_four
+                          ? "bg-yellow-100 text-yellow-800 border-yellow-300"
+                          : "bg-green-50 text-green-800 border-green-200"
+                      }`}
+                    >
+                      ({team.seed}) {team.name}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
+      )}
+
+      <div className="mt-10 text-center space-x-4">
         <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/picks"
+          className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
+          Submit Picks
         </a>
         <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="/admin"
+          className="inline-block text-gray-400 text-sm hover:text-gray-600"
         >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
+          Admin
         </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </div>
+    </main>
   );
 }
