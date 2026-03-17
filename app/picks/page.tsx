@@ -1,4 +1,5 @@
-"use client";
+import Link from "next/link";
+("use client");
 
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
@@ -79,12 +80,12 @@ export default function PicksPage() {
       <main className="max-w-xl mx-auto p-6 text-center">
         <h1 className="text-3xl font-bold mb-4">🎉 Picks Submitted!</h1>
         <p className="text-gray-600 mb-6">Good luck, {name}!</p>
-        <a
+        <Link
           href="/"
           className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
         >
           View Leaderboard
-        </a>
+        </Link>
       </main>
     );
 
