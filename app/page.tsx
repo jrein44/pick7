@@ -15,10 +15,14 @@ interface Pick {
 interface Participant {
   id: string;
   name: string;
-  picks: Pick[];
+  picks?: Pick[];
 }
 
+const GAMES_START = new Date("2026-03-19T12:00:00-04:00");
+
 export default async function Leaderboard() {
+  const gamesStarted = new Date() >= GAMES_START;
+
   const { data: participants } = await supabase
     .from("participants")
     .select(
@@ -40,15 +44,16 @@ export default async function Leaderboard() {
 
   const scored = (participants || [])
     .map((p: Participant) => {
-      const points = p.picks.reduce((sum: number, pick: Pick) => {
+      const picks = p.picks || [];
+      const points = picks.reduce((sum: number, pick: Pick) => {
         const team = Array.isArray(pick.team) ? pick.team[0] : pick.team;
         return sum + team.seed * team.wins;
       }, 0);
-      const hasFinalFour = p.picks.some((pick: Pick) => {
+      const hasFinalFour = picks.some((pick: Pick) => {
         const team = Array.isArray(pick.team) ? pick.team[0] : pick.team;
         return team.final_four;
       });
-      return { ...p, points, hasFinalFour };
+      return { ...p, picks, points, hasFinalFour };
     })
     .sort((a, b) => b.points - a.points);
 
@@ -59,9 +64,17 @@ export default async function Leaderboard() {
       </h1>
       <p className="text-center text-gray-500 mb-8">March Madness 2026</p>
 
+      {!gamesStarted && (
+        <div className="text-center bg-blue-50 border border-blue-200 rounded-lg p-4 mb-8">
+          <p className="text-blue-700 font-semibold">
+            🗓️ Games start March 19 — picks will be revealed then!
+          </p>
+        </div>
+      )}
+
       {scored.length === 0 ? (
         <p className="text-center text-gray-400 mt-20">
-          No picks submitted yet.
+          No picks confirmed yet.
         </p>
       ) : (
         <div className="space-y-4">
@@ -73,35 +86,39 @@ export default async function Leaderboard() {
                     #{i + 1}
                   </span>
                   <span className="text-lg font-semibold">{p.name}</span>
-                  {!p.hasFinalFour && (
+                  {gamesStarted && !p.hasFinalFour && (
                     <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">
                       No Final Four ⚠️
                     </span>
                   )}
                 </div>
-                <span className="text-2xl font-bold">{p.points} pts</span>
+                {gamesStarted && (
+                  <span className="text-2xl font-bold">{p.points} pts</span>
+                )}
               </div>
-              <div className="flex flex-wrap gap-2">
-                {p.picks.map((pick: Pick, j: number) => {
-                  const team = Array.isArray(pick.team)
-                    ? pick.team[0]
-                    : pick.team;
-                  return (
-                    <span
-                      key={j}
-                      className={`text-sm px-2 py-1 rounded-full border ${
-                        !team.alive
-                          ? "bg-gray-100 text-gray-400 line-through"
-                          : team.final_four
-                          ? "bg-yellow-100 text-yellow-800 border-yellow-300"
-                          : "bg-green-50 text-green-800 border-green-200"
-                      }`}
-                    >
-                      ({team.seed}) {team.name}
-                    </span>
-                  );
-                })}
-              </div>
+              {gamesStarted && p.picks.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {p.picks.map((pick: Pick, j: number) => {
+                    const team = Array.isArray(pick.team)
+                      ? pick.team[0]
+                      : pick.team;
+                    return (
+                      <span
+                        key={j}
+                        className={`text-sm px-2 py-1 rounded-full border ${
+                          !team.alive
+                            ? "bg-gray-100 text-gray-400 line-through"
+                            : team.final_four
+                            ? "bg-yellow-100 text-yellow-800 border-yellow-300"
+                            : "bg-green-50 text-green-800 border-green-200"
+                        }`}
+                      >
+                        ({team.seed}) {team.name}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -113,6 +130,12 @@ export default async function Leaderboard() {
           className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
         >
           Submit Picks
+        </a>
+        <a
+          href="/rules"
+          className="inline-block text-gray-500 text-sm hover:text-gray-700"
+        >
+          Rules
         </a>
         <a
           href="/admin"
