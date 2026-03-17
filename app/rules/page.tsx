@@ -2,87 +2,195 @@ import Link from "next/link";
 
 export default function RulesPage() {
   return (
-    <main className="max-w-2xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-2 text-center">🏀 Pick 7 Rules</h1>
-      <p className="text-center text-gray-500 mb-8">March Madness 2026</p>
-
-      <div className="space-y-6 text-gray-700">
-        <div className="border rounded-lg p-5">
-          <h2 className="font-bold text-lg mb-2">How it works</h2>
-          <p>
-            Each person picks <strong>7 teams</strong> from the full 64-team
-            tournament field before the first round begins. First Four (play-in)
-            games do not count.
-          </p>
-        </div>
-
-        <div className="border rounded-lg p-5">
-          <h2 className="font-bold text-lg mb-2">Scoring</h2>
-          <p>
-            For every win your team earns in the tournament, you get points
-            equal to their <strong>seed number</strong>.
-          </p>
-          <ul className="mt-3 space-y-1 text-sm">
-            <li>
-              🏆 1-seed win = <strong>1 point</strong>
-            </li>
-            <li>
-              🏆 5-seed win = <strong>5 points</strong>
-            </li>
-            <li>
-              🏆 12-seed win = <strong>12 points</strong>
-            </li>
-          </ul>
-          <p className="mt-3 text-sm text-gray-500">
-            Higher seeds are riskier but worth more — a 12-seed Cinderella run
-            can be massive!
-          </p>
-        </div>
-
-        <div className="border rounded-lg p-5">
-          <h2 className="font-bold text-lg mb-2">The Final Four Rule</h2>
-          <p>
-            At least{" "}
-            <strong>one of your 7 teams must make the Final Four</strong> or you
-            are disqualified. This rule is enforced after the fact —
-            there&apos;s no restriction on which teams you can pick upfront, but
-            choose wisely!
-          </p>
-        </div>
-
-        <div className="border rounded-lg p-5">
-          <h2 className="font-bold text-lg mb-2">Winning</h2>
-          <p>
-            The person with the <strong>most points</strong> at the end of the
-            tournament wins. Picks and scores are hidden until games begin on
-            March 19.
-          </p>
-        </div>
-
-        <div className="border rounded-lg p-5">
-          <h2 className="font-bold text-lg mb-2">Entry</h2>
-          <p>
-            Submit your picks using the form and pay the entry fee to be
-            confirmed. Unconfirmed picks will not appear on the leaderboard. $70
-            can be sent to Jess Reinhardt @jrein44 on Venmo{" "}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-10 text-center space-x-4">
-        <Link
-          href="/picks"
-          className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500;600&display=swap');
+        body { background: #0a1628; margin: 0; }
+      `}</style>
+      <main
+        style={{
+          fontFamily: "Barlow, sans-serif",
+          minHeight: "100vh",
+          background: "#0a1628",
+          color: "white",
+        }}
+      >
+        <div
+          style={{
+            background:
+              "linear-gradient(135deg, #0a1628 0%, #0d2040 50%, #0a1628 100%)",
+            borderBottom: "3px solid #f97316",
+            padding: "2rem 1.5rem 1.5rem",
+            textAlign: "center",
+          }}
         >
-          Submit Picks
-        </Link>
-        <Link
-          href="/"
-          className="inline-block text-gray-400 text-sm hover:text-gray-600"
+          <div
+            style={{
+              fontFamily: "Barlow Condensed, sans-serif",
+              fontSize: "0.85rem",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              color: "#f97316",
+              marginBottom: "0.5rem",
+            }}
+          >
+            March Madness 2026
+          </div>
+          <div
+            style={{
+              fontFamily: "Barlow Condensed, sans-serif",
+              fontSize: "clamp(2rem, 6vw, 3.5rem)",
+              fontWeight: 900,
+              textTransform: "uppercase",
+            }}
+          >
+            How to <span style={{ color: "#f97316" }}>Play</span>
+          </div>
+        </div>
+
+        <div
+          style={{
+            maxWidth: "600px",
+            margin: "0 auto",
+            padding: "2rem 1.5rem",
+          }}
         >
-          Leaderboard
-        </Link>
-      </div>
-    </main>
+          {[
+            {
+              title: "How it works",
+              content: (
+                <>
+                  Each person picks{" "}
+                  <strong style={{ color: "#f97316" }}>7 teams</strong> from the
+                  full 64-team tournament field before the first round begins.
+                  First Four (play-in) games do not count.
+                </>
+              ),
+            },
+            {
+              title: "Scoring",
+              content: (
+                <>
+                  For every win your team earns, you get points equal to their{" "}
+                  <strong style={{ color: "#f97316" }}>seed number</strong>. A
+                  1-seed win = 1 point. A 12-seed win = 12 points. High seeds
+                  are risky but worth it!
+                </>
+              ),
+            },
+            {
+              title: "The Final Four Rule",
+              content: (
+                <>
+                  At least{" "}
+                  <strong style={{ color: "#f97316" }}>
+                    one of your 7 teams must make the Final Four
+                  </strong>{" "}
+                  or you are disqualified. This is enforced after the fact —
+                  there&apos;s no restriction on who you pick upfront, but
+                  choose wisely!
+                </>
+              ),
+            },
+            {
+              title: "Winning",
+              content: (
+                <>
+                  The person with the{" "}
+                  <strong style={{ color: "#f97316" }}>most points</strong> at
+                  the end of the tournament wins. Picks and scores are hidden
+                  until games begin on March 19.
+                </>
+              ),
+            },
+            {
+              title: "Entry",
+              content: (
+                <>
+                  Submit your picks using the form and pay the entry fee to be
+                  confirmed. Unconfirmed picks will not appear on the
+                  leaderboard. Entry fee can be sent to Jess Reinhardt, @jrein44
+                  on venmo
+                </>
+              ),
+            },
+          ].map((rule) => (
+            <div
+              key={rule.title}
+              style={{
+                background: "#111f35",
+                border: "1px solid #1e3a5f",
+                borderRadius: "12px",
+                padding: "1.25rem 1.5rem",
+                marginBottom: "1rem",
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: "Barlow Condensed, sans-serif",
+                  fontSize: "0.8rem",
+                  letterSpacing: "0.15em",
+                  textTransform: "uppercase",
+                  color: "#f97316",
+                  marginBottom: "0.5rem",
+                }}
+              >
+                {rule.title}
+              </div>
+              <p
+                style={{
+                  color: "#cbd5e1",
+                  margin: 0,
+                  lineHeight: 1.7,
+                  fontSize: "0.95rem",
+                }}
+              >
+                {rule.content}
+              </p>
+            </div>
+          ))}
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: "1rem",
+              marginTop: "2rem",
+              paddingTop: "2rem",
+              borderTop: "1px solid #1e3a5f",
+            }}
+          >
+            <Link
+              href="/picks"
+              style={{
+                background: "#f97316",
+                color: "white",
+                fontFamily: "Barlow Condensed, sans-serif",
+                fontWeight: 700,
+                fontSize: "1rem",
+                letterSpacing: "0.05em",
+                textTransform: "uppercase",
+                padding: "0.7rem 2rem",
+                borderRadius: "8px",
+                textDecoration: "none",
+              }}
+            >
+              Submit Picks
+            </Link>
+            <Link
+              href="/"
+              style={{
+                color: "#64748b",
+                fontSize: "0.85rem",
+                textDecoration: "none",
+                padding: "0.7rem 1rem",
+              }}
+            >
+              Leaderboard
+            </Link>
+          </div>
+        </div>
+      </main>
+    </>
   );
 }

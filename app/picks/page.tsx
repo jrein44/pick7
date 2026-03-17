@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+const GAMES_START = new Date("2026-03-19T12:15:00-04:00");
 
 interface Team {
   id: string;
@@ -71,11 +72,67 @@ export default function PicksPage() {
       .from("teams")
       .select("*")
       .order("seed")
-      .then(({ data }) => {
-        setTeams(data || []);
-      });
+      .then(({ data }) => setTeams(data || []));
   }, []);
+  const picksClosed = new Date() >= GAMES_START;
 
+  if (picksClosed)
+    return (
+      <>
+        <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500;600&display=swap');
+        body { background: #0a1628; margin: 0; }
+      `}</style>
+        <div
+          style={{
+            fontFamily: "Barlow, sans-serif",
+            minHeight: "100vh",
+            background: "#0a1628",
+            color: "white",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "2rem",
+          }}
+        >
+          <div style={{ textAlign: "center", maxWidth: "480px" }}>
+            <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>🔒</div>
+            <div
+              style={{
+                fontFamily: "Barlow Condensed, sans-serif",
+                fontSize: "2.5rem",
+                fontWeight: 900,
+                textTransform: "uppercase",
+                marginBottom: "0.75rem",
+              }}
+            >
+              Picks Are <span style={{ color: "#f97316" }}>Closed</span>
+            </div>
+            <p style={{ color: "#94a3b8", marginBottom: "2rem" }}>
+              The tournament has tipped off — submissions are no longer
+              accepted.
+            </p>
+            <Link
+              href="/"
+              style={{
+                background: "#f97316",
+                color: "white",
+                fontFamily: "Barlow Condensed, sans-serif",
+                fontWeight: 700,
+                fontSize: "1rem",
+                letterSpacing: "0.05em",
+                textTransform: "uppercase",
+                padding: "0.75rem 2rem",
+                borderRadius: "8px",
+                textDecoration: "none",
+              }}
+            >
+              View Leaderboard
+            </Link>
+          </div>
+        </div>
+      </>
+    );
   const toggleTeam = (id: string) => {
     if (selected.includes(id)) setSelected(selected.filter((s) => s !== id));
     else if (selected.length < 7) setSelected([...selected, id]);
@@ -87,31 +144,26 @@ export default function PicksPage() {
     if (selected.length !== 7)
       return setError("You must select exactly 7 teams.");
     setLoading(true);
-
     const { data: participant, error: pErr } = await supabase
       .from("participants")
       .insert({ name: name.trim() })
       .select()
       .single();
-
     if (pErr) {
       setError("Error saving name. Try again.");
       setLoading(false);
       return;
     }
-
     const { error: pickErr } = await supabase
       .from("picks")
       .insert(
         selected.map((team_id) => ({ participant_id: participant.id, team_id }))
       );
-
     if (pickErr) {
       setError("Error saving picks. Try again.");
       setLoading(false);
       return;
     }
-
     setSubmitted(true);
     setLoading(false);
   };
@@ -119,231 +171,370 @@ export default function PicksPage() {
   const getTeamBySeeds = (region: string, seed: number) =>
     teams.filter((t) => t.region === region && t.seed === seed);
 
-  if (submitted)
-    return (
-      <main className="max-w-xl mx-auto p-6 text-center">
-        <h1 className="text-3xl font-bold mb-2">🎉 Picks Submitted!</h1>
-        <p className="text-gray-600 mb-6">Good luck, {name}!</p>
-        <div className="text-left border rounded-lg p-4 mb-4">
-          <h2 className="font-semibold mb-3 text-center">Your 7 Teams</h2>
-          <div className="space-y-2">
-            {teams
-              .filter((t) => selected.includes(t.id))
-              .sort((a, b) => a.seed - b.seed)
-              .map((team) => (
-                <div
-                  key={team.id}
-                  className="flex items-center justify-between px-3 py-2 bg-gray-50 rounded-lg border"
-                >
-                  <span>
-                    <span className="font-bold text-gray-400">
-                      #{team.seed}
-                    </span>{" "}
-                    {team.name}
-                  </span>
-                  <span className="text-xs text-gray-400">{team.region}</span>
-                </div>
-              ))}
-          </div>
-        </div>
-        <p className="text-sm text-gray-400 mb-6">
-          Your picks are pending until payment is confirmed.
-        </p>
-        <Link
-          href="/"
-          className="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
-        >
-          View Leaderboard
-        </Link>
-      </main>
-    );
-
   const regions = ["East", "West", "South", "Midwest"];
 
-  return (
-    <main className="max-w-3xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-1 text-center">
-        🏀 Submit Your Picks
-      </h1>
-      <p className="text-center text-gray-500 mb-6">
-        Pick 7 teams. Points = seed × wins.
-      </p>
-
-      {/* Rules collapsible */}
-      <div className="mb-4 border rounded-lg overflow-hidden">
-        <button
-          onClick={() => setRulesOpen(!rulesOpen)}
-          className="w-full flex justify-between items-center px-4 py-3 bg-gray-50 hover:bg-gray-100 font-semibold text-left"
+  if (submitted)
+    return (
+      <>
+        <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500;600&display=swap');
+        body { background: #0a1628; margin: 0; }
+      `}</style>
+        <div
+          style={{
+            fontFamily: "Barlow, sans-serif",
+            minHeight: "100vh",
+            background: "#0a1628",
+            color: "white",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "2rem",
+          }}
         >
-          <span>📋 Rules</span>
-          <span className="text-gray-400">{rulesOpen ? "▲" : "▼"}</span>
-        </button>
-        {rulesOpen && (
-          <div className="px-4 py-4 text-sm text-gray-700 space-y-3 border-t">
-            <p>
-              Pick <strong>7 teams</strong> from the tournament field.
-            </p>
-            <p>
-              For every win, you earn points equal to the team&apos;s{" "}
-              <strong>seed number</strong>. A 12-seed win = 12 points!
-            </p>
-            <p>
-              At least{" "}
-              <strong>one of your 7 teams must make the Final Four</strong> or
-              you&apos;re disqualified.
-            </p>
-            <p>
-              The person with the <strong>most points</strong> at the end wins.
-            </p>
-            <p>For entry send $70 to @jrein44 on venmo.</p>
-            <Link href="/rules" className="text-blue-600 hover:underline">
-              Full rules →
+          <div
+            style={{ maxWidth: "500px", width: "100%", textAlign: "center" }}
+          >
+            <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>🎉</div>
+            <div
+              style={{
+                fontFamily: "Barlow Condensed, sans-serif",
+                fontSize: "2.5rem",
+                fontWeight: 900,
+                textTransform: "uppercase",
+                marginBottom: "0.5rem",
+              }}
+            >
+              You&apos;re In!
+            </div>
+            <div style={{ color: "#94a3b8", marginBottom: "2rem" }}>
+              Good luck, {name}! Your picks are pending payment confirmation.
+            </div>
+            <div
+              style={{
+                background: "#111f35",
+                border: "1px solid #1e3a5f",
+                borderRadius: "12px",
+                padding: "1.5rem",
+                marginBottom: "2rem",
+                textAlign: "left",
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: "Barlow Condensed, sans-serif",
+                  fontSize: "0.8rem",
+                  letterSpacing: "0.15em",
+                  textTransform: "uppercase",
+                  color: "#f97316",
+                  marginBottom: "1rem",
+                }}
+              >
+                Your 7 Teams
+              </div>
+              {teams
+                .filter((t) => selected.includes(t.id))
+                .sort((a, b) => a.seed - b.seed)
+                .map((team) => (
+                  <div
+                    key={team.id}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      padding: "0.6rem 0",
+                      borderBottom: "1px solid #1e3a5f",
+                    }}
+                  >
+                    <span>
+                      <span style={{ color: "#475569", fontWeight: 700 }}>
+                        #{team.seed}
+                      </span>{" "}
+                      {team.name}
+                    </span>
+                    <span style={{ color: "#475569", fontSize: "0.85rem" }}>
+                      {team.region}
+                    </span>
+                  </div>
+                ))}
+            </div>
+            <Link
+              href="/"
+              style={{
+                background: "#f97316",
+                color: "white",
+                fontFamily: "Barlow Condensed, sans-serif",
+                fontWeight: 700,
+                fontSize: "1rem",
+                letterSpacing: "0.05em",
+                textTransform: "uppercase",
+                padding: "0.75rem 2rem",
+                borderRadius: "8px",
+                textDecoration: "none",
+              }}
+            >
+              View Leaderboard
             </Link>
           </div>
-        )}
-      </div>
+        </div>
+      </>
+    );
 
-      {/* Bracket preview collapsible */}
-      <div className="mb-6 border rounded-lg overflow-hidden">
-        <button
-          onClick={() => setBracketOpen(!bracketOpen)}
-          className="w-full flex justify-between items-center px-4 py-3 bg-gray-50 hover:bg-gray-100 font-semibold text-left"
-        >
-          <span>🗂️ Bracket Preview</span>
-          <span className="text-gray-400">{bracketOpen ? "▲" : "▼"}</span>
-        </button>
-        {bracketOpen && (
-          <div className="border-t">
-            {regions.map((region) => (
-              <div key={region} className="border-b last:border-b-0">
-                <button
-                  onClick={() =>
-                    setOpenRegion(openRegion === region ? null : region)
-                  }
-                  className="w-full flex justify-between items-center px-4 py-2 hover:bg-gray-50 text-left"
-                >
-                  <span className="font-semibold text-sm">{region} Region</span>
-                  <span className="text-gray-400 text-xs">
-                    {openRegion === region ? "▲" : "▼"}
-                  </span>
-                </button>
-                {openRegion === region && (
-                  <div className="px-4 pb-3 space-y-1">
-                    {MATCHUPS[region].map(([s1, s2], i) => {
-                      const topTeams = getTeamBySeeds(region, s1);
-                      const botTeams = getTeamBySeeds(region, s2);
-                      return (
-                        <div
-                          key={i}
-                          className="flex items-center text-sm py-1 border-b last:border-b-0"
-                        >
-                          <div className="flex-1">
-                            {topTeams.map((t) => (
-                              <span
-                                key={t.id}
-                                className={`mr-1 ${
-                                  t.play_in ? "text-orange-600" : ""
-                                }`}
-                              >
-                                <span className="font-bold text-gray-400">
-                                  ({t.seed})
-                                </span>{" "}
-                                {t.name}
-                                {t.play_in ? "*" : ""}
-                              </span>
-                            ))}
-                          </div>
-                          <span className="text-gray-300 mx-2">vs</span>
-                          <div className="flex-1 text-right">
-                            {botTeams.map((t) => (
-                              <span
-                                key={t.id}
-                                className={`ml-1 ${
-                                  t.play_in ? "text-orange-600" : ""
-                                }`}
-                              >
-                                {t.name}
-                                {t.play_in ? "*" : ""}{" "}
-                                <span className="font-bold text-gray-400">
-                                  ({t.seed})
-                                </span>
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                    <p className="text-xs text-orange-500 mt-1">
-                      * play-in team
-                    </p>
-                  </div>
-                )}
-              </div>
-            ))}
+  return (
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500;600&display=swap');
+        body { background: #0a1628; margin: 0; }
+        .picks-app { font-family: 'Barlow', sans-serif; min-height: 100vh; background: #0a1628; color: white; }
+        .picks-hero { background: linear-gradient(135deg, #0a1628 0%, #0d2040 50%, #0a1628 100%); border-bottom: 3px solid #f97316; padding: 2rem 1.5rem 1.5rem; text-align: center; position: relative; overflow: hidden; }
+        .picks-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(249,115,22,0.12) 0%, transparent 70%); }
+        .picks-title { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; position: relative; }
+        .picks-title span { color: #f97316; }
+        .picks-sub { color: #94a3b8; font-size: 0.9rem; margin-top: 0.4rem; position: relative; }
+        .picks-container { max-width: 700px; margin: 0 auto; padding: 1.5rem; }
+        .collapsible { background: #111f35; border: 1px solid #1e3a5f; border-radius: 10px; margin-bottom: 1rem; overflow: hidden; }
+        .collapsible-header { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1.25rem; cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: background 0.2s; }
+        .collapsible-header:hover { background: #162840; }
+        .collapsible-content { border-top: 1px solid #1e3a5f; padding: 1.25rem; }
+        .rules-list p { color: #94a3b8; font-size: 0.9rem; margin: 0 0 0.75rem; line-height: 1.6; }
+        .rules-list p strong { color: #f97316; }
+        .bracket-region-btn { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; color: #64748b; transition: color 0.2s; }
+        .bracket-region-btn:hover { color: #94a3b8; }
+        .matchup { display: flex; align-items: center; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid #1e3a5f; font-size: 0.85rem; color: #cbd5e1; }
+        .matchup:last-child { border-bottom: none; }
+        .matchup-vs { color: #64748b; font-size: 0.75rem; margin: 0 0.75rem; }
+        .play-in-tag { color: #f97316; font-size: 0.7rem; }
+        .name-section { margin: 1.5rem 0; }
+        .name-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; color: #f97316; margin-bottom: 0.5rem; display: block; }
+        .name-input { background: #111f35; border: 1px solid #1e3a5f; border-radius: 8px; padding: 0.75rem 1rem; color: white; font-size: 1rem; font-family: 'Barlow', sans-serif; width: 100%; max-width: 360px; box-sizing: border-box; transition: border-color 0.2s; outline: none; }
+        .name-input:focus { border-color: #f97316; }
+        .name-input::placeholder { color: #334155; }
+        .picks-counter { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .picks-counter-label { font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+        .picks-counter-num { font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem; font-weight: 900; color: #f97316; }
+        .picks-counter-num.done { color: #22c55e; }
+        .region-section { margin-bottom: 1.75rem; }
+        .region-title { font-family: 'Barlow Condensed', sans-serif; font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; color: #f97316; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid #1e3a5f; }
+        .teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+        .team-btn { background: #111f35; border: 1px solid #1e3a5f; border-radius: 8px; padding: 0.6rem 0.9rem; color: #cbd5e1; font-size: 0.85rem; font-family: 'Barlow', sans-serif; cursor: pointer; text-align: left; transition: all 0.15s; }
+        .team-btn:hover { border-color: #f97316; color: white; }
+        .team-btn.selected { background: #f97316; border-color: #f97316; color: white; font-weight: 600; }
+        .team-seed { font-weight: 700; color: #475569; margin-right: 0.25rem; }
+        .team-btn.selected .team-seed { color: rgba(255,255,255,0.7); }
+        .play-in-badge { font-size: 0.7rem; opacity: 0.7; margin-left: 0.25rem; }
+        .error-msg { color: #f87171; font-size: 0.9rem; margin-bottom: 1rem; padding: 0.75rem 1rem; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); border-radius: 8px; }
+        .submit-btn { width: 100%; background: #f97316; color: white; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 1rem; border: none; border-radius: 10px; cursor: pointer; transition: background 0.2s; }
+        .submit-btn:hover { background: #ea6c0a; }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+      `}</style>
+      <div className="picks-app">
+        <div className="picks-hero">
+          <div className="picks-title">
+            Submit Your <span>Picks</span>
           </div>
-        )}
-      </div>
-
-      {/* Name input */}
-      <div className="mb-6">
-        <label className="block text-sm font-medium mb-1">Your Name</label>
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Enter your name"
-          className="border rounded-lg px-4 py-2 w-full max-w-sm"
-        />
-      </div>
-
-      <div className="mb-4 flex items-center justify-between">
-        <span className="font-semibold">Select exactly 7 teams</span>
-        <span
-          className={`text-sm font-bold ${
-            selected.length === 7 ? "text-green-600" : "text-gray-400"
-          }`}
-        >
-          {selected.length}/7 selected
-        </span>
-      </div>
-
-      {regions.map((region) => (
-        <div key={region} className="mb-6">
-          <h2 className="text-lg font-bold mb-2 border-b pb-1">
-            {region} Region
-          </h2>
-          <div className="grid grid-cols-2 gap-2">
-            {teams
-              .filter((t) => t.region === region)
-              .map((team) => (
-                <button
-                  key={team.id}
-                  onClick={() => toggleTeam(team.id)}
-                  className={`text-left px-3 py-2 rounded-lg border text-sm transition-colors ${
-                    selected.includes(team.id)
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "bg-white text-gray-800 border-gray-200 hover:border-blue-400"
-                  }`}
-                >
-                  <span className="font-bold">#{team.seed}</span> {team.name}
-                  {team.play_in && (
-                    <span className="ml-1 text-xs opacity-70">(play-in)</span>
-                  )}
-                </button>
-              ))}
+          <div className="picks-sub">
+            Choose 7 teams · Points = Seed × Wins · Must have a Final Four team
           </div>
         </div>
-      ))}
 
-      {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+        <div className="picks-container">
+          {/* Rules */}
+          <div className="collapsible">
+            <div
+              className="collapsible-header"
+              onClick={() => setRulesOpen(!rulesOpen)}
+            >
+              <span>📋 How to Play</span>
+              <span style={{ color: "#475569" }}>{rulesOpen ? "▲" : "▼"}</span>
+            </div>
+            {rulesOpen && (
+              <div className="collapsible-content rules-list">
+                <p>
+                  Pick <strong>7 teams</strong> from the full tournament field.
+                </p>
+                <p>
+                  For every win, earn points equal to the team&apos;s{" "}
+                  <strong>seed number</strong>. A 12-seed win = 12 points!
+                </p>
+                <p>
+                  At least{" "}
+                  <strong>one of your 7 teams must reach the Final Four</strong>{" "}
+                  or you&apos;re disqualified.
+                </p>
+                <p>
+                  The person with the <strong>most points</strong> at the end
+                  wins.
+                </p>
+                <p>
+                  Send <strong>$70</strong> to Jess Reinhardt (@jrein44 on
+                  venmo) to be confirmed.
+                </p>
+                <Link
+                  href="/rules"
+                  style={{ color: "#f97316", fontSize: "0.85rem" }}
+                >
+                  Full rules →
+                </Link>
+              </div>
+            )}
+          </div>
 
-      <button
-        onClick={handleSubmit}
-        disabled={loading}
-        className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50"
-      >
-        {loading ? "Submitting..." : "Submit Picks"}
-      </button>
-    </main>
+          {/* Bracket preview */}
+          <div className="collapsible">
+            <div
+              className="collapsible-header"
+              onClick={() => setBracketOpen(!bracketOpen)}
+            >
+              <span>🗂️ Bracket Preview</span>
+              <span style={{ color: "#475569" }}>
+                {bracketOpen ? "▲" : "▼"}
+              </span>
+            </div>
+            {bracketOpen && (
+              <div className="collapsible-content" style={{ padding: 0 }}>
+                {regions.map((region) => (
+                  <div
+                    key={region}
+                    style={{ borderBottom: "1px solid #1e3a5f" }}
+                  >
+                    <div
+                      className="bracket-region-btn"
+                      style={{ padding: "0.6rem 1.25rem" }}
+                      onClick={() =>
+                        setOpenRegion(openRegion === region ? null : region)
+                      }
+                    >
+                      <span>{region} Region</span>
+                      <span>{openRegion === region ? "▲" : "▼"}</span>
+                    </div>
+                    {openRegion === region && (
+                      <div style={{ padding: "0.5rem 1.25rem 1rem" }}>
+                        {MATCHUPS[region].map(([s1, s2], i) => {
+                          const topTeams = teams.filter(
+                            (t) => t.region === region && t.seed === s1
+                          );
+                          const botTeams = teams.filter(
+                            (t) => t.region === region && t.seed === s2
+                          );
+                          return (
+                            <div key={i} className="matchup">
+                              <div>
+                                {topTeams.map((t) => (
+                                  <span key={t.id}>
+                                    <span
+                                      style={{
+                                        color: "#475569",
+                                        fontWeight: 700,
+                                      }}
+                                    >
+                                      ({t.seed})
+                                    </span>{" "}
+                                    {t.name}
+                                    {t.play_in && (
+                                      <span className="play-in-tag">*</span>
+                                    )}
+                                  </span>
+                                ))}
+                              </div>
+                              <span className="matchup-vs">vs</span>
+                              <div style={{ textAlign: "right" }}>
+                                {botTeams.map((t) => (
+                                  <span key={t.id}>
+                                    {t.name}
+                                    {t.play_in && (
+                                      <span className="play-in-tag">*</span>
+                                    )}{" "}
+                                    <span
+                                      style={{
+                                        color: "#475569",
+                                        fontWeight: 700,
+                                      }}
+                                    >
+                                      ({t.seed})
+                                    </span>
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                        <div
+                          style={{
+                            fontSize: "0.75rem",
+                            color: "#f97316",
+                            marginTop: "0.5rem",
+                          }}
+                        >
+                          * play-in team
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Name */}
+          <div className="name-section">
+            <label className="name-label">Your Name</label>
+            <input
+              className="name-input"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Enter your name"
+            />
+          </div>
+
+          {/* Counter */}
+          <div className="picks-counter">
+            <span className="picks-counter-label">Select 7 Teams</span>
+            <span
+              className={`picks-counter-num ${
+                selected.length === 7 ? "done" : ""
+              }`}
+            >
+              {selected.length}/7
+            </span>
+          </div>
+
+          {/* Teams */}
+          {regions.map((region) => (
+            <div key={region} className="region-section">
+              <div className="region-title">{region} Region</div>
+              <div className="teams-grid">
+                {teams
+                  .filter((t) => t.region === region)
+                  .map((team) => (
+                    <button
+                      key={team.id}
+                      onClick={() => toggleTeam(team.id)}
+                      className={`team-btn ${
+                        selected.includes(team.id) ? "selected" : ""
+                      }`}
+                    >
+                      <span className="team-seed">#{team.seed}</span>
+                      {team.name}
+                      {team.play_in && (
+                        <span className="play-in-badge">(play-in)</span>
+                      )}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          ))}
+
+          {error && <div className="error-msg">{error}</div>}
+
+          <button
+            className="submit-btn"
+            onClick={handleSubmit}
+            disabled={loading}
+          >
+            {loading ? "Submitting..." : "Submit My Picks"}
+          </button>
+        </div>
+      </div>
+    </>
   );
 }
