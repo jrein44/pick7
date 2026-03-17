@@ -34,6 +34,7 @@ export default function AdminPage() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [saving, setSaving] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [tab, setTab] = useState<"pending" | "teams">("pending");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editPicks, setEditPicks] = useState<string[]>([]);
@@ -85,7 +86,7 @@ export default function AdminPage() {
   };
 
   const deleteParticipant = async (p: Participant) => {
-    if (!window.confirm(`Delete ${p.name}?`)) return;
+    setPendingDelete(null);
     setSaving(p.id);
     await supabase.from("participants").delete().eq("id", p.id);
     await fetchParticipants();
@@ -299,7 +300,7 @@ export default function AdminPage() {
                           <span className="font-semibold text-lg">
                             {p.name}
                           </span>
-                          <div className="flex gap-2">
+                          <div className="flex gap-2 items-center">
                             <button
                               onClick={() => startEdit(p)}
                               className="text-xs bg-gray-200 text-gray-700 px-3 py-1 rounded hover:bg-gray-300"
@@ -313,13 +314,30 @@ export default function AdminPage() {
                             >
                               ✓ Confirm & Pay
                             </button>
-                            <button
-                              onClick={() => deleteParticipant(p)}
-                              disabled={saving === p.id}
-                              className="text-xs bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 disabled:opacity-50"
-                            >
-                              Delete
-                            </button>
+                            {pendingDelete === p.id ? (
+                              <span className="flex gap-1">
+                                <button
+                                  onClick={() => deleteParticipant(p)}
+                                  disabled={saving === p.id}
+                                  className="text-xs bg-red-500 text-white px-2 py-1 rounded disabled:opacity-50"
+                                >
+                                  Sure?
+                                </button>
+                                <button
+                                  onClick={() => setPendingDelete(null)}
+                                  className="text-xs bg-gray-300 text-gray-700 px-2 py-1 rounded"
+                                >
+                                  No
+                                </button>
+                              </span>
+                            ) : (
+                              <button
+                                onClick={() => setPendingDelete(p.id)}
+                                className="text-xs bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600"
+                              >
+                                Delete
+                              </button>
+                            )}
                           </div>
                         </div>
                         <div className="flex flex-wrap gap-1">
