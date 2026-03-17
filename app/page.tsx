@@ -19,7 +19,10 @@ interface Participant {
 }
 
 export default async function Leaderboard() {
-  const { data: participants } = await supabase.from("participants").select(`
+  const { data: participants } = await supabase
+    .from("participants")
+    .select(
+      `
       id,
       name,
       picks (
@@ -31,7 +34,9 @@ export default async function Leaderboard() {
           final_four
         )
       )
-    `);
+    `
+    )
+    .eq("confirmed", true);
 
   const scored = (participants || [])
     .map((p: Participant) => {
