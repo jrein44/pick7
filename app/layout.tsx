@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Pick 7 | March Madness 2026",
-  description: "Pick 7 teams. Points = seed × wins. Last man standing wins.",
+  description: "Pick 7 teams. Points = seed × wins. Last person standing wins.",
 };
 
 export default function RootLayout({

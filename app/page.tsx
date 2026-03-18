@@ -1,5 +1,7 @@
 import { supabase } from "./lib/supabase";
 
+export const revalidate = 0;
+
 interface Team {
   name: string;
   seed: number;
