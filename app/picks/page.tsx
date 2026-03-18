@@ -533,6 +533,18 @@ export default function PicksPage() {
           >
             {loading ? "Submitting..." : "Submit My Picks"}
           </button>
+          <div style={{ textAlign: "center", marginTop: "1.5rem" }}>
+            <Link
+              href="/"
+              style={{
+                color: "#64748b",
+                fontSize: "0.85rem",
+                textDecoration: "none",
+              }}
+            >
+              View Leaderboard →
+            </Link>
+          </div>
         </div>
       </div>
     </>
