@@ -169,6 +169,9 @@ export default async function Leaderboard() {
             <a href="/rules" className="btn-ghost">
               Rules
             </a>
+            <a href="/stats" className="btn-ghost">
+              Stats
+            </a>
             <a href="/admin" className="btn-ghost">
               Admin
             </a>
