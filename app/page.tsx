@@ -74,6 +74,7 @@ export default async function Leaderboard() {
         .teams { display: flex; flex-wrap: wrap; gap: 0.4rem; }
         .team-pill { font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid; font-weight: 500; }
         .team-alive { background: rgba(34,197,94,0.1); color: #86efac; border-color: rgba(34,197,94,0.25); }
+        .team-unplayed { background: rgba(100,116,139,0.1); color: #94a3b8; border-color: rgba(100,116,139,0.2); }
         .team-ff { background: rgba(249,115,22,0.15); color: #fdba74; border-color: rgba(249,115,22,0.4); }
         .team-dead { background: rgba(100,116,139,0.1); color: #475569; border-color: rgba(100,116,139,0.2); text-decoration: line-through; }
         .empty { text-align: center; color: #475569; padding: 4rem 0; font-size: 1rem; }
@@ -148,10 +149,13 @@ export default async function Leaderboard() {
                                 ? "team-dead"
                                 : team.final_four
                                 ? "team-ff"
-                                : "team-alive"
+                                : team.wins > 0
+                                ? "team-alive"
+                                : "team-unplayed"
                             }`}
                           >
                             ({team.seed}) {team.name}
+                            {team.wins > 0 ? ` · ${team.wins}W` : ""}
                           </span>
                         );
                       })}
