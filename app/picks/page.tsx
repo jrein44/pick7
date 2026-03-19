@@ -168,9 +168,6 @@ export default function PicksPage() {
     setLoading(false);
   };
 
-  const getTeamBySeeds = (region: string, seed: number) =>
-    teams.filter((t) => t.region === region && t.seed === seed);
-
   const regions = ["East", "West", "South", "Midwest"];
 
   if (submitted)

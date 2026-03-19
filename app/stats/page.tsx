@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import Link from "next/link";
 
 export const revalidate = 0;
 
@@ -11,9 +12,19 @@ export default async function StatsPage() {
     .from("participants")
     .select("id, confirmed");
 
-  const allPicks = (picks || []).map((p: any) =>
+  interface PickRow {
+    team: Record<string, unknown> | Record<string, unknown>[];
+  }
+  const allPicks = (picks || []).map((p: PickRow) =>
     Array.isArray(p.team) ? p.team[0] : p.team
-  );
+  ) as {
+    id: string;
+    name: string;
+    seed: number;
+    region: string;
+    alive: boolean;
+    final_four: boolean;
+  }[];
 
   // Team frequency
   const teamCounts: Record<
@@ -275,15 +286,15 @@ export default async function StatsPage() {
           </div>
 
           <div className="nav-links">
-            <a href="/" className="btn-primary">
+            <Link href="/" className="btn-primary">
               Leaderboard
-            </a>
-            <a href="/picks" className="btn-ghost">
+            </Link>
+            <Link href="/picks" className="btn-ghost">
               Submit Picks
-            </a>
-            <a href="/admin" className="btn-ghost">
+            </Link>
+            <Link href="/admin" className="btn-ghost">
               Admin
-            </a>
+            </Link>
           </div>
         </div>
       </div>
