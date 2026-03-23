@@ -34,7 +34,7 @@ export default async function MiniLeaderboard() {
       const picks = p.picks || [];
       const points = picks.reduce((sum: number, pick: Pick) => {
         const team = Array.isArray(pick.team) ? pick.team[0] : pick.team;
-        return sum + team.seed * team.wins;
+        return sum + team.seed * Math.max(0, team.wins - 1);
       }, 0);
       const hasFinalFour = picks.some((pick: Pick) => {
         const team = Array.isArray(pick.team) ? pick.team[0] : pick.team;
