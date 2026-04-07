@@ -71,5 +71,5 @@ npm run dev
 
 ## Other projects
 
-- [WNBA Shot Analysis](https://github.com/jrein44) — Python/pandas/matplotlib shot quality analysis for the NY Liberty 2025 season
-- [WNBA Post-Game Report Generator](https://github.com/jrein44) — R/ggplot2/gt automated post-game reports using Second Spectrum tracking data
+- [WNBA Shot Analysis](https://github.com/jrein44/wnba-shot-analysis) — Python/pandas/matplotlib shot quality analysis for the NY Liberty 2025 season
+- [WNBA Post-Game Report Generator](https://github.com/jrein44/liberty-postgame-report) — R/ggplot2/gt automated post-game reports using Second Spectrum tracking data
